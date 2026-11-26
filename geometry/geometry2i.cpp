@@ -68,11 +68,22 @@ namespace geometry2i {
         }
     };
 
+    vec normal(const vec& v) {
+        return vec(-v.y, v.x);
+    }
+
     T dot(const vec& a, const vec& b) {
         return a.x*b.x + a.y*b.y;
     }
     T cross(const vec& a, const vec& b) {
         return a.x*b.y - a.y*b.x;
+    }
+
+    bool is_parallel(const vec& a, const vec& b) {
+        return cross(a, b) == 0;
+    }
+    bool is_orthogonal(const vec& a, const vec& b) {
+        return dot(a, b) == 0;
     }
 
     struct line {
@@ -105,13 +116,6 @@ namespace geometry2i {
     struct segment : line {
         segment(vec s = vec(), vec t = vec()) : line(s, t) {}
     };
-
-    bool is_parallel(const vec& a, const vec& b) {
-        return cross(a, b) == 0;
-    }
-    bool is_orthogonal(const vec& a, const vec& b) {
-        return dot(a, b) == 0;
-    }
 
     bool intersect(const line& l, const vec& p) {
         return abs(l.ccw(p)) != 1;

@@ -6,9 +6,18 @@ using ll = long long;
 namespace geometry2f {
     using T = double;
     const T eps = 1e-9;
+    const T pi = acos(static_cast<T>(-1.0));
 
     bool equal(T a, T b) {
         return abs(a - b) < eps;
+    }
+
+    T rad2deg(T rad) {
+        return rad * 180.0 / pi;
+    }
+
+    T deg2rad(T deg) {
+        return deg * pi / 180.0;
     }
 
     struct vec {
@@ -17,7 +26,7 @@ namespace geometry2f {
             return x*x + y*y;
         }
         T norm() const {
-            return sqrtl(norm2());
+            return sqrt(norm2());
         }
 
         vec(T x = 0, T y = 0) : x(x), y(y) {}
@@ -79,11 +88,24 @@ namespace geometry2f {
         return vec(-v.y, v.x);
     }
 
+    vec rotate(const vec& v, T theta) {
+        T x = v.x * cos(theta) - v.y * sin(theta);
+        T y = v.x * sin(theta) + v.y * cos(theta);
+        return vec(x, y);
+    }
+
     T dot(const vec& a, const vec& b) {
         return a.x*b.x + a.y*b.y;
     }
     T cross(const vec& a, const vec& b) {
         return a.x*b.y - a.y*b.x;
+    }
+
+    bool is_parallel(const vec& a, const vec& b) {
+        return equal(cross(a, b), 0.0);
+    }
+    bool is_orthogonal(const vec& a, const vec& b) {
+        return equal(dot(a, b), 0.0);
     }
 
     struct line {
@@ -96,12 +118,12 @@ namespace geometry2f {
 
         // ax + by + c = 0
         line(T a, T b, T c) {
-            assert(!equal(a, 0) || !equal(b, 0));
-            if (equal(b, 0)) {
+            assert(!equal(a, 0.0) || !equal(b, 0.0));
+            if (equal(b, 0.0)) {
                 s = vec(-c / a, 0);
                 t = vec(-c / a, 1);
             }
-            else if (equal(a, 0)) {
+            else if (equal(a, 0.0)) {
                 s = vec(0, -c / b);
                 t = vec(1, -c / b);
             }
@@ -133,13 +155,6 @@ namespace geometry2f {
     struct segment : line {
         segment(vec s = vec(), vec t = vec()) : line(s, t) {}
     };
-
-    bool is_parallel(const vec& a, const vec& b) {
-        return equal(cross(a, b), 0.0);
-    }
-    bool is_orthogonal(const vec& a, const vec& b) {
-        return equal(dot(a, b), 0.0);
-    }
 
     bool intersect(const line& l, const vec& p) {
         return abs(l.ccw(p)) != 1;
@@ -269,7 +284,7 @@ namespace geometry2f {
             return res; // 接する
         }
         vec e = l.dir().normalized();
-        T t = sqrtl(c.r * c.r - d * d);
+        T t = sqrt(c.r * c.r - d * d);
         res.push_back(h - e * t);
         res.push_back(h + e * t);
         return res; // 2点で交わる
@@ -292,7 +307,7 @@ namespace geometry2f {
     }
 
     vector<vec> tangent(const circle& c, const vec& p) {
-        return crosspoint(c, circle(p, sqrtl((p - c.p).norm2() - c.r * c.r)));
+        return crosspoint(c, circle(p, sqrt((p - c.p).norm2() - c.r * c.r)));
     }
 }
 using namespace geometry2f;
