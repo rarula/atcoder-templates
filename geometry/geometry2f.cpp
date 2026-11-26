@@ -244,6 +244,14 @@ namespace geometry2f {
         }
     };
 
+    enum { OUTSIDE, INSIDE, ON };
+    int contains(const circle& c, const vec& p) {
+        T d2 = (p - c.p).norm2();
+        if (d2 < c.r * c.r) return INSIDE;
+        if (equal(d2, c.r * c.r)) return ON;
+        return OUTSIDE;
+    }
+
     // 4 : 2円が離れている
     // 3 : 2円が外接する
     // 2 : 2円が2点で交わる
