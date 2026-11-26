@@ -282,26 +282,26 @@ namespace geometry2i {
         return 2;
     }
 
-    geometry2f::vec to_float(const vec& v) {
-        return geometry2f::vec(static_cast<geometry2f::T>(v.x), static_cast<geometry2f::T>(v.y));
-    }
+    // geometry2f::vec to_float(const vec& v) {
+    //     return geometry2f::vec(static_cast<geometry2f::T>(v.x), static_cast<geometry2f::T>(v.y));
+    // }
 
-    geometry2f::line to_float(const line& l) {
-        return geometry2f::line(to_float(l.s), to_float(l.t));
-    }
+    // geometry2f::line to_float(const line& l) {
+    //     return geometry2f::line(to_float(l.s), to_float(l.t));
+    // }
 
-    geometry2f::segment to_float(const segment& s) {
-        return geometry2f::segment(to_float(s.s), to_float(s.t));
-    }
+    // geometry2f::segment to_float(const segment& s) {
+    //     return geometry2f::segment(to_float(s.s), to_float(s.t));
+    // }
 
-    geometry2f::circle to_float(const circle& c) {
-        return geometry2f::circle(to_float(c.p), static_cast<geometry2f::T>(c.r));
-    }
+    // geometry2f::circle to_float(const circle& c) {
+    //     return geometry2f::circle(to_float(c.p), static_cast<geometry2f::T>(c.r));
+    // }
 
-    geometry2f::polygon to_float(const polygon& g) {
-        geometry2f::polygon res;
-        for (const auto& p : g) res.push_back(to_float(p));
-        return res;
-    }
+    // geometry2f::polygon to_float(const polygon& g) {
+    //     geometry2f::polygon res;
+    //     for (const auto& p : g) res.push_back(to_float(p));
+    //     return res;
+    // }
 }
 using namespace geometry2i;
