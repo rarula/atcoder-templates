@@ -2,6 +2,8 @@
 using namespace std;
 using ll = long long;
 
+#include "geometry2f.cpp"
+
 // from https://github.com/rarula/atcoder-templates
 namespace geometry2i {
     using T = ll;
@@ -17,7 +19,7 @@ namespace geometry2i {
 
         // ベクトルの長さを返す
         F norm() const {
-            return sqrtl(norm2());
+            return sqrt(static_cast<F>(norm2()));
         }
 
         vec(T x = 0, T y = 0) : x(x), y(y) {}
@@ -278,6 +280,28 @@ namespace geometry2i {
         if (d == abs(a.r - b.r)) return 1;
         if (d < abs(a.r - b.r)) return 0;
         return 2;
+    }
+
+    geometry2f::vec to_float(const vec& v) {
+        return geometry2f::vec(static_cast<geometry2f::T>(v.x), static_cast<geometry2f::T>(v.y));
+    }
+
+    geometry2f::line to_float(const line& l) {
+        return geometry2f::line(to_float(l.s), to_float(l.t));
+    }
+
+    geometry2f::segment to_float(const segment& s) {
+        return geometry2f::segment(to_float(s.s), to_float(s.t));
+    }
+
+    geometry2f::circle to_float(const circle& c) {
+        return geometry2f::circle(to_float(c.p), static_cast<geometry2f::T>(c.r));
+    }
+
+    geometry2f::polygon to_float(const polygon& g) {
+        geometry2f::polygon res;
+        for (const auto& p : g) res.push_back(to_float(p));
+        return res;
     }
 }
 using namespace geometry2i;
