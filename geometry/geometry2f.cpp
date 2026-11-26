@@ -47,6 +47,9 @@ namespace geometry2f {
         vec operator-() const {
             return vec(-x, -y);
         }
+        vec normalized() const {
+            return vec(*this) / norm();
+        }
 
         friend vec operator+(const vec& l, const vec& r) {
             return vec(l) += r;
@@ -72,6 +75,10 @@ namespace geometry2f {
         }
     };
 
+    vec normal(const vec& v) {
+        return vec(-v.y, v.x);
+    }
+
     T dot(const vec& a, const vec& b) {
         return a.x*b.x + a.y*b.y;
     }
@@ -86,6 +93,23 @@ namespace geometry2f {
         }
 
         line(vec s = vec(), vec t = vec()) : s(s), t(t) {}
+
+        // ax + by + c = 0
+        line(T a, T b, T c) {
+            assert(!equal(a, 0) || !equal(b, 0));
+            if (equal(b, 0)) {
+                s = vec(-c / a, 0);
+                t = vec(-c / a, 1);
+            }
+            else if (equal(a, 0)) {
+                s = vec(0, -c / b);
+                t = vec(1, -c / b);
+            }
+            else {
+                s = vec(0, -c / b);
+                t = vec(1, (-c - a) / b);
+            }
+        }
 
         // +1 : (点sを基準に) st から見て tp が 反時計回り に曲がるとき
         // -1 : (点sを基準に) st から見て tp が 時計回り に曲がるとき
@@ -219,6 +243,10 @@ namespace geometry2f {
         return 2;
     }
 
+    bool intersect(const circle& c, const line& l) {
+        return distance(l, c.p) < c.r + eps;
+    }
+
     circle incircle(const vec& a, const vec& b, const vec& c) {
         T ab = (a - b).norm();
         T bc = (b - c).norm();
@@ -227,6 +255,44 @@ namespace geometry2f {
         T y = (bc * a.y + ca * b.y + ab * c.y) / (ab + bc + ca);
         T r = distance(line(a, b), vec(x, y));
         return circle(vec(x, y), r);
+    }
+
+    vector<vec> crosspoint(const circle& c, const line& l) {
+        vector<vec> res;
+        T d = distance(l, c.p);
+        if (d > c.r + eps) {
+            return res; // 交わらない
+        }
+        vec h = projection(l, c.p);
+        if (equal(d, c.r)) {
+            res.push_back(h);
+            return res; // 接する
+        }
+        vec e = l.dir().normalized();
+        T t = sqrtl(c.r * c.r - d * d);
+        res.push_back(h - e * t);
+        res.push_back(h + e * t);
+        return res; // 2点で交わる
+    }
+
+    vector<vec> crosspoint(const circle& a, const circle& b) {
+        vector<vec> res;
+        int type = intersect(a, b);
+        if (type == 0 || type == 4) return res; // 交わらない
+        line l(2 * (b.p.x - a.p.x), 2 * (b.p.y - a.p.y), a.p.norm2() - b.p.norm2() + b.r * b.r - a.r * a.r);
+        if (type == 1 || type == 3) {
+            auto points = crosspoint(a, l);
+            res.push_back(points[0]);
+            return res; // 接する
+        }
+        auto points = crosspoint(a, l);
+        res.push_back(points[0]);
+        res.push_back(points[1]);
+        return res; // 2点で交わる
+    }
+
+    vector<vec> tangent(const circle& c, const vec& p) {
+        return crosspoint(c, circle(p, sqrtl((p - c.p).norm2() - c.r * c.r)));
     }
 }
 using namespace geometry2f;
