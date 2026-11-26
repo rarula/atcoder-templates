@@ -200,5 +200,29 @@ namespace geometry2i {
         for (int i = size2 - 2; i >= 1; i--) g.push_back(g2[i]);
         return g;
     }
+
+    struct circle {
+        vec p;
+        T r;
+        circle(vec p = vec(), T r = 0) : p(p), r(r) {}
+        friend istream& operator>>(istream& is, circle& c) {
+            is >> c.p >> c.r;
+            return is;
+        }
+    };
+
+    // 4 : 2円が離れている
+    // 3 : 2円が外接する
+    // 2 : 2円が2点で交わる
+    // 1 : 2円が内接する
+    // 0 : 2円のうち一方が他方の内部にある
+    int intersect(const circle& a, const circle& b) {
+        T d = distance(a.p, b.p);
+        if (d > a.r + b.r) return 4;
+        if (d == a.r + b.r) return 3;
+        if (d == abs(a.r - b.r)) return 1;
+        if (d < abs(a.r - b.r)) return 0;
+        return 2;
+    }
 }
 using namespace geometry2i;
