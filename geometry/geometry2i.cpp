@@ -9,9 +9,13 @@ namespace geometry2i {
 
     struct vec {
         T x, y;
+
+        // ベクトルの長さの2乗を返す
         T norm2() const {
             return x*x + y*y;
         }
+
+        // ベクトルの長さを返す
         F norm() const {
             return sqrtl(norm2());
         }
@@ -68,20 +72,27 @@ namespace geometry2i {
         }
     };
 
+    // 反時計回りに90度回転したベクトルを返す
     vec normal(const vec& v) {
         return vec(-v.y, v.x);
     }
 
+    // 内積 : a・b = |a||b|cosθ
     T dot(const vec& a, const vec& b) {
         return a.x*b.x + a.y*b.y;
     }
+
+    // 外積 : a×b = |a||b|sinθ
     T cross(const vec& a, const vec& b) {
         return a.x*b.y - a.y*b.x;
     }
 
+    // a と b が平行なとき true を返す
     bool is_parallel(const vec& a, const vec& b) {
         return cross(a, b) == 0;
     }
+
+    // a と b が直交するとき true を返す
     bool is_orthogonal(const vec& a, const vec& b) {
         return dot(a, b) == 0;
     }
@@ -94,11 +105,12 @@ namespace geometry2i {
 
         line(vec s = vec(), vec t = vec()) : s(s), t(t) {}
 
-        // +1 : (点sを基準に) st から見て tp が 反時計回り に曲がるとき
-        // -1 : (点sを基準に) st から見て tp が 時計回り に曲がるとき
-        // +2 : 点 t, s, p がこの順番で 同一直線上 にあるとき
-        // -2 : 点 s, t, p がこの順番で 同一直線上 にあるとき
-        //  0 : 点 s, p, t がこの順番で 同一直線上 にあるとき
+        // この直線と点 p の位置関係を返す
+        // -  +1 : (点sを基準に) st から見て tp が 反時計回り に曲がるとき
+        // -  -1 : (点sを基準に) st から見て tp が 時計回り に曲がるとき
+        // -  +2 : 点 t, s, p がこの順番で 同一直線上 にあるとき
+        // -  -2 : 点 s, t, p がこの順番で 同一直線上 にあるとき
+        // -   0 : 点 s, p, t がこの順番で 同一直線上 にあるとき
         int ccw(const vec& p) const {
             if (cross(dir(), p - s) > 0) return +1;
             if (cross(dir(), p - s) < 0) return -1;
@@ -117,34 +129,50 @@ namespace geometry2i {
         segment(vec s = vec(), vec t = vec()) : line(s, t) {}
     };
 
+    // 直線 l と点 p が交わるとき true を返す
     bool intersect(const line& l, const vec& p) {
         return abs(l.ccw(p)) != 1;
     }
+
+    // 直線 a と直線 b が交わるとき true を返す
     bool intersect(const line& a, const line& b) {
         return !is_parallel(a.dir(), b.dir());
     }
+
+    // 線分 s と点 p が交わるとき true を返す
     bool intersect(const segment& s, const vec& p) {
         return s.ccw(p) == 0;
     }
+
+    // 線分 a と線分 b が交わるとき true を返す
     bool intersect(const segment& a, const segment& b) {
         return a.ccw(b.s) * a.ccw(b.t) <= 0 && b.ccw(a.s) * b.ccw(a.t) <= 0;
     }
 
+    // 点 a と点 b の距離を返す
     F distance(const vec& a, const vec& b) {
         return (b - a).norm();
     }
+
+    // 直線 l と点 p の距離を返す (点 p から直線 l のどこかへの最短距離)
     F distance(const line& l, const vec& p) {
         return abs(cross(l.dir(), p - l.s) / l.dir().norm());
     }
+
+    // 直線 a と直線 b の距離を返す (交わるときは 0)
     F distance(const line& a, const line& b) {
         if (intersect(a, b)) return 0;
         return distance(a, b.s);
     }
+
+    // 線分 s と点 p の距離を返す (点 p から線分 s のどこかへの最短距離)
     F distance(const segment& s, const vec& p) {
         if (dot(s.t - s.s, p - s.s) < 0) return distance(s.s, p);
         if (dot(s.s - s.t, p - s.t) < 0) return distance(s.t, p);
         return distance(static_cast<line>(s), p);
     }
+
+    // 線分 a と線分 b の距離を返す (交わるときは 0)
     F distance(const segment& a, const segment& b) {
         if (intersect(a, b)) return 0;
         return min({ distance(a, b.s), distance(a, b.t), distance(b, a.s), distance(b, a.t) });
@@ -152,6 +180,7 @@ namespace geometry2i {
 
     using polygon = vector<vec>;
 
+    // 多角形 g が凸包のとき true を返す
     bool is_convex(const polygon& g) {
         int size = g.size();
         for (int i = 0; i < size; i++) {
@@ -160,7 +189,24 @@ namespace geometry2i {
         return true;
     }
 
+    // 多角形 g の符号付き面積を返す
+    F signed_area(const polygon& g) {
+        F s = 0;
+        int size = g.size();
+        for (int i = 0; i < size; i++) {
+            s += cross(g[i], g[(i + 1) % size]);
+        }
+        return s / 2.0;
+    }
+
+    // 多角形 g の面積を返す
+    F area(const polygon& g) {
+        return abs(signed_area(g));
+    }
+
     enum { OUTSIDE, INSIDE, ON };
+
+    // 点 p が多角形 g の内部にあるとき `INSIDE`, 辺上にあるとき `ON`, 外部にあるとき `OUTSIDE` を返す
     int contains(const polygon& g, const vec& p) {
         bool inside = false;
         int size = g.size();
@@ -174,6 +220,7 @@ namespace geometry2i {
         return inside ? INSIDE : OUTSIDE;
     }
 
+    // 凸包を返す (凸包の点は反時計回りに並ぶ)
     polygon convex_hull(vector<vec>& points) {
         int size = points.size();
         if (size <= 2) return points;
@@ -202,8 +249,7 @@ namespace geometry2i {
     }
 
     struct circle {
-        vec p;
-        T r;
+        vec p; T r;
         circle(vec p = vec(), T r = 0) : p(p), r(r) {}
         friend istream& operator>>(istream& is, circle& c) {
             is >> c.p >> c.r;
@@ -211,6 +257,7 @@ namespace geometry2i {
         }
     };
 
+    // 点 p が円 c の内部にあるとき `INSIDE`, 円周上にあるとき `ON`, 外部にあるとき `OUTSIDE` を返す
     int contains(const circle& c, const vec& p) {
         T d2 = (p - c.p).norm2();
         if (d2 < c.r * c.r) return INSIDE;
@@ -218,11 +265,12 @@ namespace geometry2i {
         return OUTSIDE;
     }
 
-    // 4 : 2円が離れている
-    // 3 : 2円が外接する
-    // 2 : 2円が2点で交わる
-    // 1 : 2円が内接する
-    // 0 : 2円のうち一方が他方の内部にある
+    // 円 a と円 b の位置関係を返す
+    // -  4 : 2円が離れている
+    // -  3 : 2円が外接する
+    // -  2 : 2円が2点で交わる
+    // -  1 : 2円が内接する
+    // -  0 : 2円のうち一方が他方の内部にある
     int intersect(const circle& a, const circle& b) {
         T d = distance(a.p, b.p);
         if (d > a.r + b.r) return 4;
