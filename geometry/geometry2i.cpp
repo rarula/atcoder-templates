@@ -173,5 +173,32 @@ namespace geometry2i {
         }
         return inside ? INSIDE : OUTSIDE;
     }
+
+    polygon convex_hull(vector<vec>& points) {
+        int size = points.size();
+        if (size <= 2) return points;
+        auto cmp = [&](const vec& l, const vec& r) -> bool {
+            if (l.y < r.y) return true;
+            if (l.y > r.y) return false;
+            if (l.x < r.x) return true;
+            return false;
+        };
+        sort(points.begin(), points.end(), cmp);
+        vector<vec> g1, g2;
+        for (int i = 0; i < 2; i++) {
+            g1.push_back(points[i]);
+            g2.push_back(points[i]);
+        }
+        for (int i = 2; i < size; i++) {
+            while (g1.size() >= 2 && line(g1[g1.size() - 2], g1[g1.size() - 1]).ccw(points[i]) == -1) g1.pop_back();
+            while (g2.size() >= 2 && line(g2[g2.size() - 2], g2[g2.size() - 1]).ccw(points[i]) == 1) g2.pop_back();
+            g1.push_back(points[i]);
+            g2.push_back(points[i]);
+        }
+        polygon g = g1;
+        int size2 = g2.size();
+        for (int i = size2 - 2; i >= 1; i--) g.push_back(g2[i]);
+        return g;
+    }
 }
 using namespace geometry2i;
