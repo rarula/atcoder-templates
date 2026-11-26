@@ -274,11 +274,11 @@ namespace geometry2i {
     // -  1 : 2円が内接する
     // -  0 : 2円のうち一方が他方の内部にある
     int intersect(const circle& a, const circle& b) {
-        T d = distance(a.p, b.p);
-        if (d > a.r + b.r) return 4;
-        if (d == a.r + b.r) return 3;
-        if (d == abs(a.r - b.r)) return 1;
-        if (d < abs(a.r - b.r)) return 0;
+        T d2 = (b.p - a.p).norm2();
+        if (d2 > (a.r + b.r) * (a.r + b.r)) return 4;
+        if (d2 == (a.r + b.r) * (a.r + b.r)) return 3;
+        if (d2 == abs(a.r - b.r) * abs(a.r - b.r)) return 1;
+        if (d2 < abs(a.r - b.r) * abs(a.r - b.r)) return 0;
         return 2;
     }
 
