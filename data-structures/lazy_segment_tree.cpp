@@ -109,6 +109,7 @@ public:
     // O(log n)
     void apply(int l, int r, F f) {
         assert(0 <= l && l <= r && r <= n);
+        if (l == r) return;
         l += size;
         r += size;
         for (int i = log; i >= 1; i--) {
