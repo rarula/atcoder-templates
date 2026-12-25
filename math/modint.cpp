@@ -13,11 +13,13 @@ struct modint {
     modint operator-() const { return modint() - *this; }
 
     modint& operator+=(const modint &r) {
-        if ((v += r.v) >= M) v -= M;
+        v += r.v;
+        if (v >= M) v -= M;
         return *this;
     }
     modint& operator-=(const modint &r) {
-        if ((v += M - r.v) >= M) v -= M;
+        v += M - r.v;
+        if (v >= M) v -= M;
         return *this;
     }
     modint& operator*=(const modint &r) {
