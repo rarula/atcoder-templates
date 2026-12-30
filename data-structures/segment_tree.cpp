@@ -46,14 +46,14 @@ public:
 
     // p 番目の値を返す
     // O(1)
-    S get(int p) {
+    S get(int p) const {
         assert(0 <= p && p < n);
         return data[p + size];
     }
 
     // 区間 [l, r) の値のモノイド積を返す
     // O(log n)
-    S prod(int l, int r) {
+    S prod(int l, int r) const {
         assert(0 <= l && l <= r && r <= n);
         if (l == r) return e();
         l += size;
