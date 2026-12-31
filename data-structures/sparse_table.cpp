@@ -10,7 +10,7 @@ private:
     int n;
     vector<vector<T>> table;
 
-    int floor_log(int n) const {
+    static int floor_log(int n) {
         return 31 - __builtin_clz(n);
     }
 
